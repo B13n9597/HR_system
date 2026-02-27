@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HR System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+<h1 class="text-center mb-4">College HR Management System</h1>
+<body class="container mt-4">
+{% load static %}
+
+
+<!-- Banner image -->
+<img src="{% static 'hr/images/banner.jpg' %}" class="img-fluid mb-4" alt="HR Banner">
+
+<!-- Rest of the forms and tables go here -->
+
+
+<!-- ================= DEPARTMENTS ================= -->
+<h3>Departments</h3>
+<form method="post" action="{% url 'add_department' %}" class="mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="dep_id" id="dep_id">
+    <input type="text" name="name" id="dep_name" class="form-control mb-2" placeholder="Department Name" required>
+    <button class="btn btn-primary">Save</button>
+</form>
+
+<ul class="list-group mb-4">
+    {% for d in departments %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ d.name }}
+            <div>
+                <button class="btn btn-warning btn-sm"
+                onclick="
+                    document.getElementById('dep_id').value='{{ d.id }}';
+                    document.getElementById('dep_name').value='{{ d.name }}';
+                ">Edit</button>
+                <a href="{% url 'delete_department' d.id %}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Are you sure you want to delete this department?');">
+                   Delete
+                </a>
+            </div>
+        </li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- ================= POSITIONS ================= -->
+<h3>Positions</h3>
+<form method="post" action="{% url 'add_position' %}" class="mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="pos_id" id="pos_id">
+    <input type="text" name="title" id="pos_title" class="form-control mb-2" placeholder="Position Title" required>
+    <button class="btn btn-success">Save</button>
+</form>
+
+<ul class="list-group mb-4">
+    {% for p in positions %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ p.title }}
+            <div>
+                <button class="btn btn-warning btn-sm"
+                onclick="
+                    document.getElementById('pos_id').value='{{ p.id }}';
+                    document.getElementById('pos_title').value='{{ p.title }}';
+                ">Edit</button>
+                <a href="{% url 'delete_position' p.id %}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Are you sure you want to delete this position?');">
+                   Delete
+                </a>
+            </div>
+        </li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- ================= EMPLOYEES ================= -->
+<h3>Employees</h3>
+<form method="post" action="{% url 'add_employee' %}"enctype="multipart/form-data" class="mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="emp_id" id="emp_id">
+
+    <input type="text" name="name" id="emp_name" class="form-control mb-2" placeholder="Name" required>
+    <input type="email" name="email" id="emp_email" class="form-control mb-2" placeholder="Email" required>
+    <input type="number" name="salary" id="emp_salary" class="form-control mb-2" placeholder="Salary" required>
+
+    <select name="department" id="emp_department" class="form-control mb-2" required>
+        <option value="">Select Department</option>
+        {% for d in departments %}
+            <option value="{{ d.id }}">{{ d.name }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="position" id="emp_position" class="form-control mb-2" required>
+        <option value="">Select Position</option>
+        {% for p in positions %}
+            <option value="{{ p.id }}">{{ p.title }}</option>
+        {% endfor %}
+    </select>
+
+        <input type="file" name="photo" class="form-control mb-2">
+
+
+    <button class="btn btn-success">Save</button>
+</form>
+
+<table class="table table-bordered mb-4">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Position</th>
+            <th>Salary</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in employees %}
+            <tr>
+                <td>{{ e.name }}</td>
+                <td>{{ e.email }}</td>
+                <td>{{ e.department.name }}</td>
+                <td>{{ e.position.title }}</td>
+                <td>{{ e.salary }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                    onclick="
+                        document.getElementById('emp_id').value='{{ e.id }}';
+                        document.getElementById('emp_name').value='{{ e.name }}';
+                        document.getElementById('emp_email').value='{{ e.email }}';
+                        document.getElementById('emp_salary').value='{{ e.salary }}';
+                        document.getElementById('emp_department').value='{{ e.department.id }}';
+                        document.getElementById('emp_position').value='{{ e.position.id }}';
+                    ">Edit</button>
+                    <a href="{% url 'delete_employee' e.id %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this employee?');">
+                       Delete
+                    </a>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- ================= LEAVES ================= -->
+<h3>Leaves</h3>
+<form method="post" action="{% url 'add_leave' %}" class="mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="leave_id" id="leave_id">
+
+    <select name="employee" id="leave_employee" class="form-control mb-2" required>
+        <option value="">Select Employee</option>
+        {% for e in employees %}
+            <option value="{{ e.id }}">{{ e.name }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="text" name="leave_type" id="leave_type" class="form-control mb-2" placeholder="Leave Type" required>
+    <input type="number" name="days" id="leave_days" class="form-control mb-2" placeholder="Days" required>
+
+    <button class="btn btn-success">Save</button>
+</form>
+
+<table class="table table-bordered mb-4">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Leave Type</th>
+            <th>Days</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in leaves %}
+            <tr>
+                <td>{{ l.employee.name }}</td>
+                <td>{{ l.leave_type }}</td>
+                <td>{{ l.days }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                    onclick="
+                        document.getElementById('leave_id').value='{{ l.id }}';
+                        document.getElementById('leave_employee').value='{{ l.employee.id }}';
+                        document.getElementById('leave_type').value='{{ l.leave_type }}';
+                        document.getElementById('leave_days').value='{{ l.days }}';
+                    ">Edit</button>
+                    <a href="{% url 'delete_leave' l.id %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this leave?');">
+                       Delete
+                    </a>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- ================= PAYROLLS ================= -->
+<h3>Payrolls</h3>
+<form method="post" action="{% url 'add_payroll' %}" class="mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="pay_id" id="pay_id">
+
+    <select name="employee" id="pay_employee" class="form-control mb-2" required>
+        <option value="">Select Employee</option>
+        {% for e in employees %}
+            <option value="{{ e.id }}">{{ e.name }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="month" name="month" id="pay_month" class="form-control mb-2" required>
+    <input type="number" name="amount" id="pay_amount" class="form-control mb-2" placeholder="Amount" required>
+
+    <button class="btn btn-success">Save</button>
+</form>
+
+<table class="table table-bordered mb-4">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Month</th>
+            <th>Amount</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in payrolls %}
+            <tr>
+                <td>{{ p.employee.name }}</td>
+                <td>{{ p.month }}</td>
+                <td>{{ p.amount }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                    onclick="
+                        document.getElementById('pay_id').value='{{ p.id }}';
+                        document.getElementById('pay_employee').value='{{ p.employee.id }}';
+                        document.getElementById('pay_month').value='{{ p.month }}';
+                        document.getElementById('pay_amount').value='{{ p.amount }}';
+                    ">Edit</button>
+                    <a href="{% url 'delete_payroll' p.id %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this payroll?');">
+                       Delete
+                    </a>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>
